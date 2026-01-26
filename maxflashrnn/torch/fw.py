@@ -25,7 +25,7 @@ def forward_sequence(
             torch.Tensor,  # (B, NGI, NH, D) Wx
             torch.Tensor,  # (B, NGR, NH, D) Rh
             torch.Tensor,  # (NGI, NH, D) b
-            torch.Tensor,  # (B, NS, NH, D) states
+            torch.Tensor,  # (NS, B, NH, D) states
         ],
         tuple[
             torch.Tensor,  # (NS, B, NH, D) new states
@@ -79,7 +79,7 @@ def lstm_pointwise_fw(
     Wx: torch.Tensor,  # (B, 4, NH, D) inputs (i, f, z, o)
     Rh: torch.Tensor,  # (B, 4, NH, D) hidden states times recurrent weights (i, f, z, o)
     b: torch.Tensor,  # (4, NH, D) biases
-    states: torch.Tensor,  # (B, 2, NH, D) states (h, c)
+    states: torch.Tensor,  # (2, B, NH, D) states (h, c)
 ) -> tuple[
     torch.Tensor,  # (2, B, NH, D) new states (h, c)
     torch.Tensor,  # (4, B, NH, D) gates (i, f, z, o)
@@ -108,7 +108,7 @@ def slstm_pointwise_fw(
     Wx: torch.Tensor,  # (B, 4, NH, D) inputs (i, f, z, o)
     Rh: torch.Tensor,  # (B, 4, NH, D) hidden states times recurrent weights (i, f, z, o)
     b: torch.Tensor,  # (4, NH, D) biases
-    states: torch.Tensor,  # (B, 4, NH, D) states (h, c, n, m)
+    states: torch.Tensor,  # (4, B, NH, D) states (h, c, n, m)
 ) -> tuple[
     torch.Tensor,  # (4, B, NH, D) new states (h, c, n, m)
     torch.Tensor,  # (4, B, NH, D) gates (i, f, z, o)
