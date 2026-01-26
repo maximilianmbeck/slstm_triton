@@ -1,7 +1,7 @@
 # Maximilian Beck
 import torch
 from einops import rearrange
-from typing import Callable, Optional
+from typing import Callable
 
 # Dimensions:
 # B: batch size
@@ -136,6 +136,36 @@ def slstm_pointwise_fw(
     h_next = o * (c_next / n_next)
 
     states_next = torch.stack((h_next, c_next, n_next, m_next), dim=0)
+    gates_next = torch.stack((ibar, fbar, z, o), dim=0) # Note: we store ibar and fbar for backward
+
+    return states_next, gates_next
+
+def slstm_nomax_pointwise_fw(
+    Wx: torch.Tensor,  # (B, 4, NH, D) inputs (i, f, z, o)
+    Rh: torch.Tensor,  # (B, 4, NH, D) hidden states times recurrent weights (i, f, z, o)
+    b: torch.Tensor,  # (4, NH, D) biases
+    states: torch.Tensor,  # (3, B, NH, D) states (h, c, n)
+) -> tuple[
+    torch.Tensor,  # (3, B, NH, D) new states (h, c, n)
+    torch.Tensor,  # (4, B, NH, D) gates (i, f, z, o)
+]:
+    gatesbar = Wx + Rh + b[None, :]
+
+    ibar, fbar, zbar, obar = gatesbar.unbind(dim=1)
+
+    h, c, n = states.unbind(dim=0)
+
+    f = torch.sigmoid(fbar) #torch.exp(torch.nn.functional.logsigmoid(fbar))
+    i = torch.exp(ibar)
+    z = torch.tanh(zbar)
+    o = torch.sigmoid(obar)
+
+    c_next = f * c + i * z
+    n_next = f * n + i
+
+    h_next = o * (c_next / n_next)
+
+    states_next = torch.stack((h_next, c_next, n_next), dim=0)
     gates_next = torch.stack((ibar, fbar, z, o), dim=0) # Note: we store ibar and fbar for backward
 
     return states_next, gates_next
