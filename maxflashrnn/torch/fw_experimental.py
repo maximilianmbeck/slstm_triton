@@ -119,8 +119,6 @@ def slstm_threestate_v2_pointwise_fw(
 
     return states_next, gates_next
 
-
-
 # Note this is only experimental:
 def slstm_threestate_v1_nomax_pointwise_fw(
     Wx: torch.Tensor,  # (B, 4, NH, D) inputs (i, f, z, o)
@@ -137,7 +135,12 @@ def slstm_threestate_v1_nomax_pointwise_fw(
 
     h, r, n = states.unbind(dim=0) # (B, NH, D)
 
-    f = torch.sigmoid(fbar)
+    if torch.all(n == 0.0):
+        logfpluslogn = torch.nn.functional.logsigmoid(fbar)
+    else:
+        logfpluslogn = torch.nn.functional.logsigmoid(fbar) + torch.log(n)    
+
+    f = torch.exp(logfpluslogn)
 
     i = torch.exp(ibar)
     z = torch.tanh(zbar)
